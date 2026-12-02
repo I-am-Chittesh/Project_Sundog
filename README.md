@@ -27,7 +27,7 @@ Incoming thermal and RGB frames are evaluated by trained ML models on the local 
 ### 3. Two-Stage Ground Intervention
 Utility-scale PV modules sit 0.5m to 1.5m above ground on tilted racking and use 3.2mm tempered glass that cannot support heavy point loads. Ground maintenance is split into two separate platforms to match this constraint:
 * **Delivery Rover:** A ROS 2-enabled ground transporter operating strictly in the aisles between panel rows. It handles outdoor localization, obstacle avoidance, row alignment, and deployment/retrieval of the cleaning unit.
-* **Mini Cleaning Bot:** A lightweight, panel-surface crawler carried by the delivery rover and deployed onto the glass to clear localized soiling. Mechanical and control design for this subsystem is deferred until the Delivery Rover is validated.
+* **Mini Cleaning Bot:** A lightweight, panel-surface crawler carried by the delivery rover and deployed onto the glass to clear localized soiling using a ramp mechanism. Mechanical and control design for this subsystem is deferred until the Delivery Rover is validated.
 
 ### 4. Closed-Loop Verification and Auto-Labeling
 Once the cleaning cycle completes and the mini bot is retrieved, the aerial node runs a verification pass over the same coordinates. Comparing pre-cleaning and post-cleaning thermal states produces physical ground-truth labels:
