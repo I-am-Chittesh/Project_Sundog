@@ -1,59 +1,87 @@
-# SUNDOG
+# SunDog
 
-Project SunDog is a heterogeneous robotic maintenance system designed for utility-scale photovoltaic (PV) arrays. The architecture integrates an aerial scout drone, a physics-based Digital Twin mathematical logic gate, and a two-stage ground deployment system (a delivery rover and a panel-climbing cleaning bot) to automate both fault detection and physical intervention.
+Autonomous multi-agent maintenance system for utility-scale photovoltaic (PV) arrays. Project SunDog pairs an aerial thermal inspection drone with a two-stage ground intervention unit (a delivery rover and a lightweight panel cleaning bot), coordinated through a local MQTT and ROS 2 communication stack.
 
-The system utilizes a closed-loop data pipeline over a localized MQTT network. It is specifically engineered to mathematically validate thermal anomalies before deploying ground hardware, and to autonomously generate ground-truth training data for its computer vision models based on the results of physical cleaning cycles.
+
+---
+### Recent most Change
+```
+Rather than relying on a physics-based Digital Twin, 
+anomaly validation and system control are driven by trained machine learning models 
+and sim-to-real training pipelines built and trained in MuJoCo or NVIDIA Isaac Lab.
+```
+---
 
 ## System Architecture
 
-The architecture operates in four sequential phases, removing human operators from both the deployment authorization and data annotation loops.
+The pipeline operates as an automated closed loop that screens aerial thermal anomalies, dispatches ground hardware only when warranted, and uses physical cleaning outcomes to label new training data.
 
 ### 1. Aerial Scout Node
+A quadcopter running ArduPilot executes autonomous waypoint grid flights over the PV array. An onboard companion computer captures synchronized thermal arrays and RGB frames, publishing telemetry and candidate hotspot coordinates to the local edge server over MQTT.
 
-An aerial drone acts as the primary inspection platform. Equipped with an MLX90640 I2C thermal array and an RGB camera, the scout executes grid flight paths over the PV array. Upon detecting a thermal anomaly (hotspot), a companion computer (Raspberry Pi Zero 2 W) publishes the raw thermal pixel data and GPS coordinates via MQTT to the central edge server.
+### 2. Trained Anomaly Comparison Engine
+Incoming thermal and RGB frames are evaluated by trained ML models on the local edge server instead of a hand-coded physical simulation.
+* **Baseline Comparison:** Candidate hotspots are compared against learned healthy-panel distributions and trained defect classifiers to separate true thermal faults from transient environmental artifacts (cloud shadows, glare, reflections).
+* **Dispatch Gating:** Only anomalies exceeding the model's confidence and severity thresholds trigger a physical ground dispatch command with target array coordinates.
 
-### 2. Digital Twin Logic Gate
+### 3. Two-Stage Ground Intervention
+Utility-scale PV modules sit 0.5m to 1.5m above ground on tilted racking and use 3.2mm tempered glass that cannot support heavy point loads. Ground maintenance is split into two separate platforms to match this constraint:
+* **Delivery Rover:** A ROS 2-enabled ground transporter operating strictly in the aisles between panel rows. It handles outdoor localization, obstacle avoidance, row alignment, and deployment/retrieval of the cleaning unit.
+* **Mini Cleaning Bot:** A lightweight, panel-surface crawler carried by the delivery rover and deployed onto the glass to clear localized soiling. Mechanical and control design for this subsystem is deferred until the Delivery Rover is validated.
 
-The central edge server runs a mathematical simulation of the solar farm. Instead of acting as a passive dashboard, the Digital Twin computes an active, real-time baseline of expected panel performance based on current irradiance, wind speed, and ambient temperature.
+### 4. Closed-Loop Verification and Auto-Labeling
+Once the cleaning cycle completes and the mini bot is retrieved, the aerial node runs a verification pass over the same coordinates. Comparing pre-cleaning and post-cleaning thermal states produces physical ground-truth labels:
+* **Thermal anomaly resolved:** Labeled as **surface soiling**.
+* **Thermal anomaly persists:** Labeled as **structural or electrical degradation** (such as silicon micro-cracks or cell failure).
 
-* **Credibility Filter:** The server calculates the mathematical delta between the drone’s raw thermal scan and the Digital Twin's simulated ideal state.
-* **Authorization:** If the delta is within the margin of error (e.g., passing shadows, sensor glare), the anomaly is discarded. If the delta exceeds the threshold, the Digital Twin autonomously authorizes and dispatches the ground node.
+These verified samples feed back into the vision training dataset to iteratively refine model performance without manual annotation.
 
-### 3. Ground Intervention (Delivery & Cleaning)
+---
 
-To respect the 3.2mm structural glass limits and ground clearance of utility-scale PV racks, the physical intervention utilizes a two-stage hardware approach:
+## Simulation and Training Pipeline
 
-* **Delivery Rover:** A ROS 2-enabled heavy tracked chassis (running on a Jetson Nano) navigates the dirt aisles via GPS and 2D LiDAR costmaps. It acts strictly as a mobile transporter and elevator.
-* **Mini Cleaning Bot:** Once the delivery rover aligns with the flagged panel coordinate, it deploys a lightweight, specialized panel-crawler directly onto the glass to execute the physical cleaning cycle.
+Before fabricating hardware, control policies and multi-agent behaviors are trained and verified in GPU-accelerated physics simulation.
+* **Target Training Frameworks (Evaluating):** MuJoCo (MJX / MuJoCo Playground) or NVIDIA Isaac Lab (Isaac Sim) for reinforcement learning (RL), imitation learning, and sim-to-real policy transfer.
+* **Mechanical CAD Pipeline:** Assemblies designed in SolidWorks and exported to URDF/MJCF/USD formats for kinematic, contact, and actuator validation prior to 3D printing and machining.
+* **Training Scope:** Delivery rover navigation and aisle alignment, deployment mechanism actuation, and multi-agent task handoffs.
 
-### 4. Closed-Loop Machine Learning Validation
-
-Following the ground intervention, the scout drone executes a secondary verification scan over the same coordinates.
-
-* If the post-cleaning thermal metric matches the ideal Digital Twin baseline, the initial anomaly is mathematically labeled as **surface soiling**.
-* If the severe thermal delta persists, the anomaly is labeled as a **permanent physical defect** (e.g., silicon micro-crack).
-This continuous compilation of pre- and post-cleaning metrics automatically retrains the primary computer vision weights using absolute physical ground truth, entirely eliminating manual human data annotation.
+---
 
 ## Technical Stack
 
-**Software & Middleware**
+### Software and Middleware
+* **Robotics Middleware:** ROS 2 (Humble)
+* **Messaging:** Local Mosquitto MQTT Broker
+* **ML and Computer Vision:** PyTorch, OpenCV
+* **Simulation and Training:** MuJoCo / NVIDIA Isaac Lab (selection in progress), SolidWorks (CAD)
+* **Flight Firmware:** ArduPilot (MAVLink over UART)
 
-* **Robotics Framework:** ROS 2 (Humble)
-* **Messaging Protocol:** Local Mosquitto MQTT Broker
-* **Simulation & Kinematics:** SolidWorks (CAD/Motion), Gazebo (Physics/Navigation)
-* **Computer Vision & ML:** OpenCV, PyTorch
-* **Edge Compute:** Python
+### Target Hardware (Draft BOM, Pending Final Lock)
+* **Aerial Node:** S500 Quadcopter frame with Pixhawk 2.4.8, Raspberry Pi Zero 2 W companion SBC, MLX90640 I2C thermal array ($32 \times 24$), Raspberry Pi RGB camera.
+* **Ground Delivery Rover:** Rugged outdoor chassis, NVIDIA Jetson Nano or Raspberry Pi 4 (high-level ROS 2 compute), ESP32-S3 (low-level PWM, encoder interrupts, actuation), Slamtec RPLIDAR S3, H-RTK F9P GNSS, GY-91 IMU.
+* **Mini Cleaning Bot:** TBD (lightweight panel crawler, scheduled for Phase 2).
+* **Central Edge Station:** Local CUDA-enabled workstation running MQTT, ML inference/training, and physics simulation.
+* **Validation Testbed:** Bench-scale polycrystalline PV panels equipped with switchable 12V polyimide heating elements for repeatable hotspot generation.
 
-**Hardware Modules (Prototype)**
+---
 
-* **Drone Controller:** Pixhawk 2.4.8 (ArduPilot)
-* **Companion Computers:** Raspberry Pi Zero 2 W (Aerial), NVIDIA Jetson Nano / Pi 4 (Ground)
-* **Low-Level Control:** ESP32-S3 (Motor PWM, Encoder Interrupts, Actuation)
-* **Sensors:** MLX90640 (Thermal), Slamtec RPLIDAR S3 (2D Mapping), H-RTK F9P GNSS, GY-91 IMU
+## Current Project Status
 
-## Current Development Status
+The project has pivoted away from a physics-based Digital Twin to a fully data-driven ML comparison architecture paired with sim-to-real policy training.
 
-The project is currently in the mechanical design and simulation phase, with development focused on the **Delivery Rover**.
+### Completed
+* Core multi-agent workflow and closed-loop verification architecture defined.
+* Ground intervention split into a Delivery Rover + Mini Cleaning Bot topology.
+* College lab hardware inventory audited across ADAPT, SMARTS, and IOT labs.
 
-* **Active Sprint:** End-to-end CAD modeling of the tracked delivery rover in SolidWorks.
-* **Next Steps:** Exporting the delivery rover assembly to URDF for kinematics and navigation testing in Gazebo (ROS 2), followed by the mechanical design of the secondary Mini Cleaning Bot deployment mechanism.
+### In Progress
+* Finalizing the Bill of Materials (lab-sourced components vs. external procurement).
+* Selecting the primary simulation and training backend (MuJoCo vs. NVIDIA Isaac Lab).
+* Defining the trained comparison model architecture for thermal/RGB hotspot screening.
+
+### Next Milestones
+1. Lock final BOM and initiate external component procurement.
+2. Complete Delivery Rover CAD assembly in SolidWorks and export simulation assets.
+3. Build the simulation environment and begin policy/model training.
+4. Stand up the local MQTT + ROS 2 communication pipeline on bench hardware.
+5. Fabricate, assemble, and test the Delivery Rover before transitioning to the Mini Cleaning Bot.
