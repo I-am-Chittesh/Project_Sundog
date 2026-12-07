@@ -51,7 +51,7 @@ Before fabricating hardware, control policies and multi-agent behaviors are trai
 ## Technical Stack
 
 ### Software and Middleware
-* **Robotics Middleware:** ROS 2 (Humble)
+* **Robotics Middleware:** ROS 2 (Jazzy)
 * **Messaging:** Local Mosquitto MQTT Broker
 * **ML and Computer Vision:** PyTorch, OpenCV
 * **Simulation and Training:** MuJoCo / NVIDIA Isaac Lab (selection in progress), SolidWorks (CAD)
