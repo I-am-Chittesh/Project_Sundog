@@ -13,17 +13,14 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='iamchittesh',
-    maintainer_email='iamchitteshd@gmail.com',
-    description='TODO: Package description',
-    license='TODO: License declaration',
-    extras_require={
-        'test': [
-            'pytest',
-        ],
-    },
+    maintainer='Chittesh',
+    maintainer_email='iamchitteshd.@gmail.com',
+    description='Base package for the SunDog delivery rover',
+    license='Apache-2.0',
+    tests_require=['pytest'],
     entry_points={
         'console_scripts': [
+            'hello_node = sundog_rover_base.hello_node:main',
         ],
     },
 )
