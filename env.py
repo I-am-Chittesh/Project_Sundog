@@ -53,9 +53,9 @@ class SolarFarmGridEnv(gym.Env):
         gamma: float = GAMMA,
         turn_penalty: float = 0.05,
         force_path_obstacles: bool = False,
+        curriculum_hard: bool = False,
     ):
         super().__init__()
-        # Actions: 0=North (+y), 1=South (-y), 2=East (+x), 3=West (-x)
         self.action_space = spaces.Discrete(4)
         self.observation_space = spaces.Box(
             low=-1.0, high=1.0, shape=(15,), dtype=np.float32
@@ -67,6 +67,11 @@ class SolarFarmGridEnv(gym.Env):
         self.gamma = gamma
         self.turn_penalty = turn_penalty
         self.force_path_obstacles = force_path_obstacles
+        self.curriculum_hard = curriculum_hard
+
+        self.active_ray_dropout = 0.0
+        self.will_spawn_mid = False
+        self.spawned_mid = False
 
         # 36 panels (6x6) at odd coordinates (1,1) .. (11,11)
         self.panels = [(2 * c + 1, 2 * r + 1) for c in range(6) for r in range(6)]
@@ -87,7 +92,6 @@ class SolarFarmGridEnv(gym.Env):
             [self.is_free(x + dx, y + dy) for dx, dy in self.moves.values()],
             dtype=bool,
         )
-        # Fallback if completely boxed in (prevent SB3 crash)
         return mask if mask.any() else np.ones(4, dtype=bool)
 
     def bfs_path(self, start: tuple[int, int], goal: tuple[int, int]) -> list[tuple[int, int]] | None:
@@ -119,10 +123,19 @@ class SolarFarmGridEnv(gym.Env):
         self.target_panel = self.panels[idx]
         self.dock_spot = (self.target_panel[0], self.target_panel[1] - 1)
 
+        if self.curriculum_hard:
+            self.num_obstacles = int(self.np_random.integers(3, 10))  # 3 to 9 obstacles
+            self.force_path_obstacles = bool(self.np_random.random() < 0.5)
+            self.active_ray_dropout = 0.10 if self.np_random.random() < 0.3 else 0.0
+            self.will_spawn_mid = bool(self.np_random.random() < 0.3)
+        else:
+            self.active_ray_dropout = 0.0
+            self.will_spawn_mid = False
+        self.spawned_mid = False
+
         while True:
             self.obstacles = set()
             if self.force_path_obstacles:
-                # Place 2 obstacles directly on the unobstructed BFS shortest path
                 base_path = self.bfs_path(self.hub, self.dock_spot) or []
                 candidates = [c for c in base_path if c not in (self.hub, self.dock_spot)]
                 if len(candidates) >= 2:
@@ -148,12 +161,25 @@ class SolarFarmGridEnv(gym.Env):
         return self._get_obs(), {}
 
     def _get_obs(self) -> np.ndarray:
-        return build_obs(
+        obs = build_obs(
             self.pos, self.goal, self.phase, self.grid_max, self.is_free, self.visited
         )
+        if self.active_ray_dropout > 0.0:
+            for idx in range(7, 11):
+                if self.np_random.random() < self.active_ray_dropout:
+                    obs[idx] = 0.0
+        return obs
 
     def step(self, action):
         self.steps += 1
+
+        if self.will_spawn_mid and not self.spawned_mid and self.steps == 4:
+            path_rem = self.bfs_path(self.pos, self.goal) or []
+            cands = [c for c in path_rem[1:-1] if c not in (self.hub, self.dock_spot)]
+            if cands:
+                self.obstacles.add(cands[0])
+                self.spawned_mid = True
+
         act = int(action)
         dx, dy = self.moves[act]
         nx, ny = self.pos[0] + dx, self.pos[1] + dy
@@ -166,7 +192,6 @@ class SolarFarmGridEnv(gym.Env):
             dist = abs(self.goal[0] - nx) + abs(self.goal[1] - ny)
             revisit_penalty = -0.8 if self.pos in self.visited else 0.0
             self.visited.add(self.pos)
-            # Potential-based shaping within each phase
             shaping = (self.prev_dist - self.gamma * dist) * 2.0
             reward = shaping - 0.1 - turn_cost + revisit_penalty
             self.prev_dist = dist
@@ -176,7 +201,7 @@ class SolarFarmGridEnv(gym.Env):
         if self.pos == self.goal:
             if self.phase == 0:
                 self.yaw_deg = 90
-                reward += 30.0  # Phase-transition milestone (lift, wait 10m, lower)
+                reward += 30.0
                 self.phase = 1
                 self.goal = self.hub
                 self.visited = {self.pos}
@@ -191,5 +216,5 @@ class SolarFarmGridEnv(gym.Env):
 
 if __name__ == "__main__":
     from stable_baselines3.common.env_checker import check_env
-    check_env(SolarFarmGridEnv())
+    check_env(SolarFarmGridEnv(curriculum_hard=True))
     print("check_env passed.")
