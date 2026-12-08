@@ -39,7 +39,7 @@
 1. proper torque and traction
 2. safety algorithm to ensure that bot doesn't fall off
 3. should cover all parts of the panel (algorithm)
-4. proper awareness of power ( before loading onto the panel, it should check if it can clean the entire panel)
+4. proper awareness of power ( before loading onto the panel, it should check if it can clean the entire panel).
 
 
    
