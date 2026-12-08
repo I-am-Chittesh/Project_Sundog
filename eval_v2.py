@@ -5,7 +5,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 from sb3_contrib import MaskablePPO
-from env import SolarFarmGridEnv, build_obs
+from env import SolarFarmGridEnv
 
 SEEDS = [0, 1, 2]
 MODEL_DIR = "models"
@@ -61,11 +61,12 @@ def run_episode(
     model,
     env: SolarFarmGridEnv,
     seed: int,
+    options=None,
     mode: str = "pure",  # "pure", "local_fallback", or "classical_local"
     ray_dropout: float = 0.0,
     mid_episode_spawn: bool = False,
 ):
-    obs, _ = env.reset(seed=seed)
+    obs, _ = env.reset(seed=seed, options=options)
     rng = np.random.default_rng(seed + 999)
     visits, outbound, ret = {}, [env.pos], []
     known_obs = set()
@@ -74,7 +75,6 @@ def run_episode(
     for step in range(1, env.max_steps + 1):
         sense_obstacles(env, env.pos, known_obs)
 
-        # Mid-episode unexpected obstacle test
         if mid_episode_spawn and not spawned and step == 4:
             path_rem = env.bfs_path(env.pos, env.goal) or []
             cands = [c for c in path_rem[1:-1] if c != env.hub and c != env.dock_spot]
@@ -82,7 +82,6 @@ def run_episode(
                 env.obstacles.add(cands[0])
                 spawned = True
 
-        # Optional sensor dropout on the 4 ray features (indices 7..10)
         obs_in = obs.copy()
         if ray_dropout > 0.0:
             for idx in range(7, 11):
@@ -190,12 +189,69 @@ def plot_failures(model):
     plt.show()
 
 
+def plot_stratified_and_sample(model):
+    env = SolarFarmGridEnv(num_obstacles=5)
+    grid_succ = np.zeros((6, 6))
+    layouts_per_panel = 5
+
+    for idx in range(36):
+        c, r = idx // 6, idx % 6
+        s = 0
+        for k in range(layouts_per_panel):
+            ok, _, _, _, _ = run_episode(
+                model, env, seed=9000 + idx * 10 + k, options={"panel_idx": idx}, mode="pure"
+            )
+            s += int(ok)
+        grid_succ[r, c] = 100.0 * s / layouts_per_panel
+
+    ok, steps, outbound, ret, _ = run_episode(model, env, seed=9999, mode="local_fallback")
+    print(f"\nSample Panel: {env.target_panel} | Success: {ok} | Steps: {steps}")
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6))
+
+    ax1.set_xlim(-0.8, 12.8)
+    ax1.set_ylim(-0.8, 12.8)
+    ax1.set_aspect("equal")
+    ax1.grid(True, linestyle="--", alpha=0.35)
+    for px, py in env.panels:
+        col = "orange" if (px, py) == env.target_panel else "steelblue"
+        ax1.add_patch(patches.Rectangle((px - 0.42, py - 0.42), 0.84, 0.84, color=col, alpha=0.85))
+    ax1.plot(env.hub[0], env.hub[1], "gs", markersize=14, label="Hub (0,0)")
+    for ox, oy in env.obstacles:
+        ax1.plot(ox, oy, "kx", markersize=12, markeredgewidth=3)
+    out_arr = np.array(outbound)
+    ax1.plot(out_arr[:, 0], out_arr[:, 1], "b-", linewidth=2.5, label="Outbound")
+    if ret:
+        ret_arr = np.vstack([out_arr[-1], np.array(ret)])
+        ax1.plot(ret_arr[:, 0], ret_arr[:, 1], "r--", linewidth=2.5, label="Return")
+    ax1.legend(loc="upper right")
+    ax1.set_title("Sample Cycle (Fixed Outbound/Return Split)")
+
+    im = ax2.imshow(grid_succ, origin="lower", cmap="YlGn", vmin=0, vmax=100)
+    for r in range(6):
+        for c in range(6):
+            ax2.text(c, r, f"{grid_succ[r, c]:.0f}%", ha="center", va="center", color="black")
+    ax2.set_title("Per-Panel Pure Policy Success (%)")
+    ax2.set_xlabel("Column")
+    ax2.set_ylabel("Row")
+    fig.colorbar(im, ax=ax2, fraction=0.046)
+
+    plt.tight_layout()
+    plt.savefig("eval_report.png", dpi=150)
+    plt.show()
+
+
 if __name__ == "__main__":
-    models = [
-        MaskablePPO.load(os.path.join(MODEL_DIR, f"solar_rover_maskable_v3_obs15_seed{s}.zip"))
-        for s in SEEDS
-    ]
+    models = []
+    for s in SEEDS:
+        v4 = os.path.join(MODEL_DIR, f"solar_rover_maskable_v4_hard_seed{s}.zip")
+        v3 = os.path.join(MODEL_DIR, f"solar_rover_maskable_v3_obs15_seed{s}.zip")
+        path = v4 if os.path.exists(v4) else v3
+        print(f"Loading {path}")
+        models.append(MaskablePPO.load(path))
+
     compare_suite(models, "5 Obstacles (On-Path)", 5, True, episodes=300, base_seed=7000)
     compare_suite(models, "Sim-to-Real: 10% Ray Dropout", 5, False, episodes=300, base_seed=8000, ray_dropout=0.10)
     compare_suite(models, "Sim-to-Real: Mid-Episode Obstacle", 5, False, episodes=300, base_seed=9000, mid_episode_spawn=True)
     plot_failures(models[0])
+    plot_stratified_and_sample(models[0])
