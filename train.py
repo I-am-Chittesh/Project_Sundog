@@ -12,7 +12,7 @@ MODEL_DIR = "models"
 def train_seed(seed: int):
     os.makedirs(MODEL_DIR, exist_ok=True)
     log_dir = os.path.join("logs_v4", f"seed_{seed}")
-    ckpt_dir = os.path.join(MODEL_DIR, f"checkpoints_seed{seed}")
+    ckpt_dir = os.path.join(MODEL_DIR, f"checkpoints_v4_seed{seed}")
     os.makedirs(log_dir, exist_ok=True)
     os.makedirs(ckpt_dir, exist_ok=True)
 
@@ -30,11 +30,11 @@ def train_seed(seed: int):
     )
 
     if os.path.exists(model_path):
-        print(f"[Seed {seed}] Resuming v4 hard-curriculum model...")
+        print(f"[Seed {seed}] Resuming v4_hard...")
         model = MaskablePPO.load(model_path, env=vec_env)
         model.learn(total_timesteps=TIMESTEPS, reset_num_timesteps=False, callback=ckpt_cb)
     else:
-        print(f"[Seed {seed}] Training new v4 hard-curriculum model...")
+        print(f"[Seed {seed}] Training new v4_hard...")
         model = MaskablePPO("MlpPolicy", vec_env, gamma=GAMMA, ent_coef=0.02, seed=seed, verbose=1)
         model.learn(total_timesteps=TIMESTEPS, callback=ckpt_cb)
 

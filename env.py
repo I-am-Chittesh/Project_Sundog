@@ -14,7 +14,7 @@ def build_obs(
     is_free_fn,
     visited: set[tuple[int, int]],
 ) -> np.ndarray:
-    """Pure state-to-observation function (reusable directly in a ROS 2 node)."""
+    """Pure state-to-observation function (15 floats, reusable in ROS 2)."""
     x, y = pos
     gx, gy = goal
 
@@ -54,6 +54,7 @@ class SolarFarmGridEnv(gym.Env):
         turn_penalty: float = 0.05,
         force_path_obstacles: bool = False,
         curriculum_hard: bool = False,
+        wall_clusters: bool = False,
     ):
         super().__init__()
         self.action_space = spaces.Discrete(4)
@@ -68,9 +69,12 @@ class SolarFarmGridEnv(gym.Env):
         self.turn_penalty = turn_penalty
         self.force_path_obstacles = force_path_obstacles
         self.curriculum_hard = curriculum_hard
+        self.wall_clusters = wall_clusters
 
         self.active_ray_dropout = 0.0
         self.will_spawn_mid = False
+        self.mid_spawn_step = 4
+        self.mid_remove_mode = False
         self.spawned_mid = False
 
         # 36 panels (6x6) at odd coordinates (1,1) .. (11,11)
@@ -86,7 +90,7 @@ class SolarFarmGridEnv(gym.Env):
         return (x, y) not in self.panel_set and (x, y) not in self.obstacles
 
     def action_masks(self) -> np.ndarray:
-        """Safety mask: prevents stepping into walls, panels, or detected obstacles."""
+        """Safety mask: blocks walls, panels, and detected obstacles."""
         x, y = self.pos
         mask = np.array(
             [self.is_free(x + dx, y + dy) for dx, dy in self.moves.values()],
@@ -111,6 +115,25 @@ class SolarFarmGridEnv(gym.Env):
                     q.append(nxt)
         return None
 
+    def _add_wall_clusters(self):
+        """Add 2 contiguous 2-to-3 cell wall segments along aisles (OOD suite)."""
+        for _ in range(2):
+            for _attempt in range(20):
+                wx = int(self.np_random.integers(0, self.grid_max + 1))
+                wy = int(self.np_random.integers(0, self.grid_max + 1))
+                dx, dy = self.moves[int(self.np_random.integers(0, 4))]
+                seg_len = int(self.np_random.integers(2, 4))
+                cells = [(wx + dx * k, wy + dy * k) for k in range(seg_len)]
+                if all(
+                    0 <= cx <= self.grid_max
+                    and 0 <= cy <= self.grid_max
+                    and (cx, cy) not in self.panel_set
+                    and (cx, cy) not in (self.hub, self.dock_spot)
+                    for cx, cy in cells
+                ):
+                    self.obstacles.update(cells)
+                    break
+
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
         self.pos = self.hub
@@ -124,17 +147,23 @@ class SolarFarmGridEnv(gym.Env):
         self.dock_spot = (self.target_panel[0], self.target_panel[1] - 1)
 
         if self.curriculum_hard:
-            self.num_obstacles = int(self.np_random.integers(3, 10))  # 3 to 9 obstacles
+            self.num_obstacles = int(self.np_random.integers(3, 10))  # 3 to 9
             self.force_path_obstacles = bool(self.np_random.random() < 0.5)
             self.active_ray_dropout = 0.10 if self.np_random.random() < 0.3 else 0.0
             self.will_spawn_mid = bool(self.np_random.random() < 0.3)
+            self.mid_spawn_step = int(self.np_random.integers(2, 31))  # [2, 30]
+            self.mid_remove_mode = bool(self.np_random.random() < 0.10)  # 10% remove
         else:
             self.active_ray_dropout = 0.0
             self.will_spawn_mid = False
+            self.mid_remove_mode = False
         self.spawned_mid = False
 
         while True:
             self.obstacles = set()
+            if self.wall_clusters:
+                self._add_wall_clusters()
+
             if self.force_path_obstacles:
                 base_path = self.bfs_path(self.hub, self.dock_spot) or []
                 candidates = [c for c in base_path if c not in (self.hub, self.dock_spot)]
@@ -170,15 +199,33 @@ class SolarFarmGridEnv(gym.Env):
                     obs[idx] = 0.0
         return obs
 
+    def _apply_mid_episode_event(self):
+        if self.mid_remove_mode:
+            if self.obstacles:
+                obs_list = sorted(self.obstacles)
+                drop = obs_list[int(self.np_random.integers(len(obs_list)))]
+                self.obstacles.remove(drop)
+            return
+
+        path_rem = self.bfs_path(self.pos, self.goal) or []
+        cands = [c for c in path_rem[1:-1] if c not in (self.hub, self.dock_spot)]
+        if not cands:
+            return
+        # Bias toward earlier cells on the upcoming path
+        weights = np.linspace(2.0, 1.0, len(cands))
+        probs = weights / weights.sum()
+        pick = cands[int(self.np_random.choice(len(cands), p=probs))]
+        self.obstacles.add(pick)
+        # Keep episode solvable if the spawn sealed the only route
+        if self.bfs_path(self.pos, self.goal) is None:
+            self.obstacles.remove(pick)
+
     def step(self, action):
         self.steps += 1
 
-        if self.will_spawn_mid and not self.spawned_mid and self.steps == 4:
-            path_rem = self.bfs_path(self.pos, self.goal) or []
-            cands = [c for c in path_rem[1:-1] if c not in (self.hub, self.dock_spot)]
-            if cands:
-                self.obstacles.add(cands[0])
-                self.spawned_mid = True
+        if self.will_spawn_mid and not self.spawned_mid and self.steps == self.mid_spawn_step:
+            self._apply_mid_episode_event()
+            self.spawned_mid = True
 
         act = int(action)
         dx, dy = self.moves[act]
