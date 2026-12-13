@@ -42,11 +42,11 @@ with open("class_names.json", "w") as f:
     json.dump(train_ds.classes, f, indent=2)
 
 class_counts = torch.bincount(torch.tensor(train_ds.targets)).float()
-class_weights = 1.0 / class_counts
+class_weights = 1.0 / torch.sqrt(class_counts)
 class_weights = (class_weights / class_weights.sum() * len(train_ds.classes)).to(device)
 
 model = ThermalAnomalyCNN(num_classes=len(train_ds.classes)).to(device)
-criterion = nn.CrossEntropyLoss(weight=class_weights)
+criterion = nn.CrossEntropyLoss(weight=class_weights, label_smoothing=0.05)
 optimizer = optim.Adam(model.parameters(), lr=LR, weight_decay=1e-4)
 scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode="max", factor=0.5, patience=4)
 
