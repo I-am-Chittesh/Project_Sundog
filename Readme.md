@@ -2,7 +2,8 @@
 
 Autonomous multi-agent maintenance system for utility-scale photovoltaic (PV) arrays. Project SunDog pairs an aerial thermal inspection drone with a two-stage ground intervention unit (a delivery rover and a lightweight panel cleaning bot), coordinated through a local MQTT and ROS 2 communication stack.
 
-ROS2 Jazzy Setup Complete
+ROS2 Jazzy Setup Complete and environment is setup
+
 
 ---
 ### Recent most Change
@@ -51,7 +52,7 @@ Before fabricating hardware, control policies and multi-agent behaviors are trai
 ## Technical Stack
 
 ### Software and Middleware
-* **Robotics Middleware:** ROS 2 (Humble)
+* **Robotics Middleware:** ROS 2 (Jazzy)
 * **Messaging:** Local Mosquitto MQTT Broker
 * **ML and Computer Vision:** PyTorch, OpenCV
 * **Simulation and Training:** MuJoCo / NVIDIA Isaac Lab (selection in progress), SolidWorks (CAD)

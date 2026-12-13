@@ -1,0 +1,195 @@
+from collections import deque
+import gymnasium as gym
+from gymnasium import spaces
+import numpy as np
+
+GAMMA = 0.99
+
+
+def build_obs(
+    pos: tuple[int, int],
+    goal: tuple[int, int],
+    phase: int,
+    grid_max: int,
+    is_free_fn,
+    visited: set[tuple[int, int]],
+) -> np.ndarray:
+    """Pure state-to-observation function (reusable directly in a ROS 2 node)."""
+    x, y = pos
+    gx, gy = goal
+
+    def ray_dist(dx: int, dy: int) -> float:
+        dist = 0
+        while is_free_fn(x + dx * (dist + 1), y + dy * (dist + 1)):
+            dist += 1
+        return dist / grid_max
+
+    return np.array(
+        [
+            x / grid_max,
+            y / grid_max,
+            gx / grid_max,
+            gy / grid_max,
+            (gx - x) / grid_max,
+            (gy - y) / grid_max,
+            float(phase),
+            ray_dist(0, 1),
+            ray_dist(0, -1),
+            ray_dist(1, 0),
+            ray_dist(-1, 0),
+            float((x, y + 1) in visited),
+            float((x, y - 1) in visited),
+            float((x + 1, y) in visited),
+            float((x - 1, y) in visited),
+        ],
+        dtype=np.float32,
+    )
+
+
+class SolarFarmGridEnv(gym.Env):
+    def __init__(
+        self,
+        num_obstacles: int = 5,
+        gamma: float = GAMMA,
+        turn_penalty: float = 0.05,
+        force_path_obstacles: bool = False,
+    ):
+        super().__init__()
+        # Actions: 0=North (+y), 1=South (-y), 2=East (+x), 3=West (-x)
+        self.action_space = spaces.Discrete(4)
+        self.observation_space = spaces.Box(
+            low=-1.0, high=1.0, shape=(15,), dtype=np.float32
+        )
+
+        self.grid_max = 12  # 13x13 grid (0..12)
+        self.hub = (0, 0)
+        self.num_obstacles = num_obstacles
+        self.gamma = gamma
+        self.turn_penalty = turn_penalty
+        self.force_path_obstacles = force_path_obstacles
+
+        # 36 panels (6x6) at odd coordinates (1,1) .. (11,11)
+        self.panels = [(2 * c + 1, 2 * r + 1) for c in range(6) for r in range(6)]
+        self.panel_set = set(self.panels)
+        self.max_steps = 120
+        self.moves = {0: (0, 1), 1: (0, -1), 2: (1, 0), 3: (-1, 0)}
+        self.yaw_map = {0: 90, 1: -90, 2: 0, 3: 180}
+
+    def is_free(self, x: int, y: int) -> bool:
+        if not (0 <= x <= self.grid_max and 0 <= y <= self.grid_max):
+            return False
+        return (x, y) not in self.panel_set and (x, y) not in self.obstacles
+
+    def action_masks(self) -> np.ndarray:
+        """Safety mask: prevents stepping into walls, panels, or detected obstacles."""
+        x, y = self.pos
+        mask = np.array(
+            [self.is_free(x + dx, y + dy) for dx, dy in self.moves.values()],
+            dtype=bool,
+        )
+        # Fallback if completely boxed in (prevent SB3 crash)
+        return mask if mask.any() else np.ones(4, dtype=bool)
+
+    def bfs_path(self, start: tuple[int, int], goal: tuple[int, int]) -> list[tuple[int, int]] | None:
+        q, parent = deque([start]), {start: None}
+        while q:
+            curr = q.popleft()
+            if curr == goal:
+                path = []
+                while curr is not None:
+                    path.append(curr)
+                    curr = parent[curr]
+                return path[::-1]
+            for dx, dy in self.moves.values():
+                nxt = (curr[0] + dx, curr[1] + dy)
+                if self.is_free(*nxt) and nxt not in parent:
+                    parent[nxt] = curr
+                    q.append(nxt)
+        return None
+
+    def reset(self, seed=None, options=None):
+        super().reset(seed=seed)
+        self.pos = self.hub
+
+        if options and "panel_idx" in options:
+            idx = int(options["panel_idx"])
+        else:
+            idx = int(self.np_random.integers(len(self.panels)))
+
+        self.target_panel = self.panels[idx]
+        self.dock_spot = (self.target_panel[0], self.target_panel[1] - 1)
+
+        while True:
+            self.obstacles = set()
+            if self.force_path_obstacles:
+                # Place 2 obstacles directly on the unobstructed BFS shortest path
+                base_path = self.bfs_path(self.hub, self.dock_spot) or []
+                candidates = [c for c in base_path if c not in (self.hub, self.dock_spot)]
+                if len(candidates) >= 2:
+                    chosen = self.np_random.choice(len(candidates), size=min(2, len(candidates)), replace=False)
+                    for ci in chosen:
+                        self.obstacles.add(candidates[int(ci)])
+
+            while len(self.obstacles) < self.num_obstacles:
+                ox = int(self.np_random.integers(0, self.grid_max + 1))
+                oy = int(self.np_random.integers(0, self.grid_max + 1))
+                if (ox, oy) not in self.panel_set and (ox, oy) not in (self.hub, self.dock_spot):
+                    self.obstacles.add((ox, oy))
+
+            if self.bfs_path(self.hub, self.dock_spot) is not None:
+                break
+
+        self.phase = 0
+        self.goal = self.dock_spot
+        self.prev_dist = abs(self.goal[0] - self.pos[0]) + abs(self.goal[1] - self.pos[1])
+        self.steps = 0
+        self.yaw_deg = 90
+        self.visited = {self.pos}
+        return self._get_obs(), {}
+
+    def _get_obs(self) -> np.ndarray:
+        return build_obs(
+            self.pos, self.goal, self.phase, self.grid_max, self.is_free, self.visited
+        )
+
+    def step(self, action):
+        self.steps += 1
+        act = int(action)
+        dx, dy = self.moves[act]
+        nx, ny = self.pos[0] + dx, self.pos[1] + dy
+        new_yaw = self.yaw_map[act]
+
+        if self.is_free(nx, ny):
+            turn_cost = self.turn_penalty if new_yaw != self.yaw_deg else 0.0
+            self.pos = (nx, ny)
+            self.yaw_deg = new_yaw
+            dist = abs(self.goal[0] - nx) + abs(self.goal[1] - ny)
+            revisit_penalty = -0.8 if self.pos in self.visited else 0.0
+            self.visited.add(self.pos)
+            # Potential-based shaping within each phase
+            shaping = (self.prev_dist - self.gamma * dist) * 2.0
+            reward = shaping - 0.1 - turn_cost + revisit_penalty
+            self.prev_dist = dist
+        else:
+            reward = -5.0
+
+        if self.pos == self.goal:
+            if self.phase == 0:
+                self.yaw_deg = 90
+                reward += 30.0  # Phase-transition milestone (lift, wait 10m, lower)
+                self.phase = 1
+                self.goal = self.hub
+                self.visited = {self.pos}
+                self.prev_dist = abs(self.goal[0] - self.pos[0]) + abs(self.goal[1] - self.pos[1])
+            else:
+                reward += 100.0
+                return self._get_obs(), reward, True, False, {"status": "cycle_complete"}
+
+        truncated = self.steps >= self.max_steps
+        return self._get_obs(), reward, False, truncated, {}
+
+
+if __name__ == "__main__":
+    from stable_baselines3.common.env_checker import check_env
+    check_env(SolarFarmGridEnv())
+    print("check_env passed.")
