@@ -8,7 +8,7 @@ from model import ThermalAnomalyCNN
 
 DATA_DIR = "data"
 BATCH_SIZE = 64
-EPOCHS = 25
+EPOCHS = 40
 LR = 1e-3
 IMG_SIZE = 64
 
@@ -47,7 +47,8 @@ class_weights = (class_weights / class_weights.sum() * len(train_ds.classes)).to
 
 model = ThermalAnomalyCNN(num_classes=len(train_ds.classes)).to(device)
 criterion = nn.CrossEntropyLoss(weight=class_weights)
-optimizer = optim.Adam(model.parameters(), lr=LR)
+optimizer = optim.Adam(model.parameters(), lr=LR, weight_decay=1e-4)
+scheduler = optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode="max", factor=0.5, patience=4)
 
 best_acc = 0.0
 
@@ -72,7 +73,10 @@ for epoch in range(EPOCHS):
             total += labels.size(0)
 
     val_acc = correct / total
-    print(f"Epoch [{epoch+1:02d}/{EPOCHS}] | Loss: {running_loss/len(train_loader):.4f} | Val Acc: {val_acc:.2%}")
+    scheduler.step(val_acc)
+    current_lr = optimizer.param_groups[0]["lr"]
+
+    print(f"Epoch [{epoch+1:02d}/{EPOCHS}] | LR: {current_lr:.1e} | Loss: {running_loss/len(train_loader):.4f} | Val Acc: {val_acc:.2%}")
 
     if val_acc > best_acc:
         best_acc = val_acc
