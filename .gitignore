@@ -20,3 +20,9 @@ ml/data/
 .DS_Store
 Thumbs.db
 .vscode/
+# Local Python & ML artifacts
+.venv/
+__pycache__/
+*.pyc
+ml/data/
+*.pth
