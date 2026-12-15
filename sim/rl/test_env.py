@@ -49,6 +49,19 @@ class TestSolarFarmEnv(unittest.TestCase):
         self.assertEqual(env.visited, {(1, 0)})
         self.assertEqual(env.prev_dist, 1)
 
+    def test_ten_by_ten_grid_bounds(self):
+        env = SolarFarmGridEnv(num_obstacles=0)
+        env.reset(seed=0, options={"panel_idx": 99})  # Last panel (19, 19)
+        self.assertEqual(len(env.panels), 100)
+        self.assertEqual(env.grid_max, 20)
+        self.assertEqual(env.target_panel, (19, 19))
+        self.assertEqual(env.dock_spot, (19, 18))
+
+        # Top-right corner (20, 20): North and East are outer walls -> masked False
+        env.pos = (20, 20)
+        env.obstacles = set()
+        np.testing.assert_array_equal(env.action_masks(), [False, True, False, True])
+
 
 if __name__ == "__main__":
     unittest.main()
