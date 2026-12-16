@@ -19,4 +19,4 @@ ml/data/
 .pio/
 .DS_Store
 Thumbs.db
-.vscode/
+.vscode/.worker_scenes/
