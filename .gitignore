@@ -20,3 +20,5 @@ ml/data/
 .DS_Store
 Thumbs.db
 .vscode/.worker_scenes/
+sim/rl_3d/models/*.zip
+sim/rl_3d/models/checkpoints/
