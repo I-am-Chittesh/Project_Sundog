@@ -3,7 +3,6 @@ get better.
 So this is a simple test drive of the rover in the world.
 the world files are the same directory but in mujoco folder.
 
-
 Usage:
     python test_drive_3d.py             # interactive 3D viewer (real-time)
     python test_drive_3d.py --headless  # fast verification without GUI
