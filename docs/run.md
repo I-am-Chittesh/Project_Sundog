@@ -94,3 +94,14 @@ cat << EOF > ~/cyclonedds.xml
 </CycloneDDS>
 EOF
 cat ~/cyclonedds.xml
+
+```
+export ROS_DOMAIN_ID=42
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI=file://$HOME/cyclonedds.xml
+unset ROS_LOCALHOST_ONLY ROS_DISCOVERY_SERVER ROS_STATIC_PEERS
+source ~/jazzy_ws/install/setup.bash
+ros2 daemon stop
+ros2 topic list --no-daemon --spin-time 5
+ros2 topic hz /scan --window 15
+```
