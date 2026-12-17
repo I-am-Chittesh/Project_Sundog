@@ -18,3 +18,12 @@ grep -q "ROS_DOMAIN_ID=42" ~/.bashrc || echo "export ROS_DOMAIN_ID=42" >> ~/.bas
 grep -q "sundog_ws/install/setup.bash" ~/.bashrc || echo "source ~/sundog_ws/install/setup.bash" >> ~/.bashrc
 source ~/.bashrc
 ```
+
+
+----
+
+```
+ls -lh ~/sundog_ws/install/sundog_nav/share/sundog_nav/models/policy_3d.onnx
+python3 -c "import onnxruntime as ort; print('ORT OK:', ort.__version__)"
+ros2 pkg executables sundog_nav
+```
