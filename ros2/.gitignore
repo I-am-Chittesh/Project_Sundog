@@ -7,5 +7,4 @@ datasets/
 *.pt
 *.bag
 *.mcap
-*.onnx
 
