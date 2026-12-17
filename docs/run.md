@@ -70,3 +70,27 @@ export ROS_DOMAIN_ID=42
 source ~/sundog_ws/install/setup.bash
 ros2 launch sundog_nav pi_nav.launch.py
 ```
+LAPTOP_IP=172.16.61.54
+PI_IP=172.16.61.109
+
+cat << EOF > ~/cyclonedds.xml
+<CycloneDDS xmlns="https://cdds.io/config">
+  <Domain id="any">
+    <General>
+      <Interfaces>
+        <NetworkInterface address="${LAPTOP_IP}" multicast="false"/>
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+    </General>
+    <Discovery>
+      <ParticipantIndex>auto</ParticipantIndex>
+      <MaxAutoParticipantIndex>100</MaxAutoParticipantIndex>
+      <Peers>
+        <Peer address="${LAPTOP_IP}"/>
+        <Peer address="${PI_IP}"/>
+      </Peers>
+    </Discovery>
+  </Domain>
+</CycloneDDS>
+EOF
+cat ~/cyclonedds.xml
