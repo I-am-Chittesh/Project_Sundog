@@ -8,9 +8,9 @@ ROS2 Jazzy Setup Complete and environment is setup
 ---
 ### Recent most Change
 ```
-Rather than relying on a physics-based Digital Twin, 
-anomaly validation and system control are driven by trained machine learning models 
-and sim-to-real training pipelines built and trained in MuJoCo or NVIDIA Isaac Lab.
+Updadted system and data flow has been established and the devices(system+raspi5) has been connected and is in sync with both.
+the 2d curricullum is updated to 3d and is working properly
+the ml model is being trained and is fine tuned.
 ```
 ---
 
