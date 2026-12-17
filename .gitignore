@@ -19,10 +19,6 @@ ml/data/
 .pio/
 .DS_Store
 Thumbs.db
-.vscode/
-# Local Python & ML artifacts
-.venv/
-__pycache__/
-*.pyc
-ml/data/
-*.pth
+.vscode/.worker_scenes/
+sim/rl_3d/models/*.zip
+sim/rl_3d/models/checkpoints/

@@ -1,0 +1,11 @@
+COLCON_IGNORE
+
+*venv/
+__pycache__/
+*.pyc
+datasets/
+*.pt
+*.bag
+*.mcap
+*.onnx
+
