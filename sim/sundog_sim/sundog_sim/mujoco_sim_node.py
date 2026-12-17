@@ -2,17 +2,17 @@
     This is a ROS 2 node that bridges the 3D MuJoCo solar farm simulation to standard ROS 2 topics.
 
 topics:
-    /odom                  (nav_msgs/Odometry)       - rover world pose & local velocity
-    /scan                  (sensor_msgs/LaserScan)   - 36-ray 360-deg LiDAR (10-deg steps, 6.0 m max)
-    /imu/data              (sensor_msgs/Imu)         - chassis orientation, gyro & accelerometer
-    /sundog/sim/collision  (std_msgs/String)         - non-ground geom name on contact (empty when clear)
+    /odom                  - rover world pose & local velocity
+    /scan                  - 36-ray 360-deg LiDAR (10-deg steps, 6.0 m max)
+    /imu/data              - chassis orientation, gyro & accelerometer
+    /sundog/sim/collision  - non-ground geom name on contact (empty when clear)
 
 subscribed topics
-    /cmd_vel               (geometry_msgs/Twist)     - linear.x (m/s) & angular.z (rad/s)
-    /sundog/mission_status (sundog_interfaces/MissionStatus) - colors locked panel red -> green
+    /cmd_vel               - linear.x (m/s) & angular.z (rad/s)
+    /sundog/mission_status - colours locked panel red -> green
 
 services
-    /sundog/sim/reset      (std_srvs/Trigger)        - resets rover back to black hub pad (0, 0)
+    /sundog/sim/reset      - resets rover back to black hub pad (0, 0)
 
 how to run for dummies:d
     ros2 launch sundog_sim sim_bridge.launch.py
