@@ -78,7 +78,7 @@ cat << EOF > ~/cyclonedds.xml
   <Domain id="any">
     <General>
       <Interfaces>
-        <NetworkInterface address="${LAPTOP_IP}" multicast="false"/>
+        <NetworkInterface address="${PI_IP}" multicast="false"/>
       </Interfaces>
       <AllowMulticast>false</AllowMulticast>
     </General>
@@ -86,8 +86,8 @@ cat << EOF > ~/cyclonedds.xml
       <ParticipantIndex>auto</ParticipantIndex>
       <MaxAutoParticipantIndex>100</MaxAutoParticipantIndex>
       <Peers>
-        <Peer address="${LAPTOP_IP}"/>
         <Peer address="${PI_IP}"/>
+        <Peer address="${LAPTOP_IP}"/>
       </Peers>
     </Discovery>
   </Domain>
