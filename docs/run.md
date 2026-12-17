@@ -48,3 +48,25 @@ python3 -c "import onnxruntime as ort; print('ORT OK:', ort.__version__)"
 ros2 pkg executables sundog_nav
 ```
 
+---
+
+```
+export ROS_DOMAIN_ID=42
+unset ROS_LOCALHOST_ONLY ROS_AUTOMATIC_DISCOVERY_RANGE
+source ~/sundog_ws/install/setup.bash
+
+ros2 topic list --no-daemon
+ros2 topic hz /scan --window 15
+```
+
+```
+ros2 topic pub -r 10 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.4}, angular: {z: 0.0}}"
+
+
+ros2 service call /sundog/sim/reset std_srvs/srv/Trigger "{}"
+```
+```
+export ROS_DOMAIN_ID=42
+source ~/sundog_ws/install/setup.bash
+ros2 launch sundog_nav pi_nav.launch.py
+```
