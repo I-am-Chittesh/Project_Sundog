@@ -62,7 +62,7 @@ class SolarFarmGridEnv(gym.Env):
             low=-1.0, high=1.0, shape=(15,), dtype=np.float32
         )
 
-        self.grid_max = 12  # 13x13 grid (0..12)
+        self.grid_max = 20  # 21x21 grid (0..20)
         self.hub = (0, 0)
         self.num_obstacles = num_obstacles
         self.gamma = gamma
@@ -77,10 +77,10 @@ class SolarFarmGridEnv(gym.Env):
         self.mid_remove_mode = False
         self.spawned_mid = False
 
-        # 36 panels (6x6) at odd coordinates (1,1) .. (11,11)
-        self.panels = [(2 * c + 1, 2 * r + 1) for c in range(6) for r in range(6)]
+        # 100 panels (10x10) at odd coordinates (1,1) .. (19,19)
+        self.panels = [(2 * c + 1, 2 * r + 1) for c in range(10) for r in range(10)]
         self.panel_set = set(self.panels)
-        self.max_steps = 120
+        self.max_steps = 220
         self.moves = {0: (0, 1), 1: (0, -1), 2: (1, 0), 3: (-1, 0)}
         self.yaw_map = {0: 90, 1: -90, 2: 0, 3: 180}
 

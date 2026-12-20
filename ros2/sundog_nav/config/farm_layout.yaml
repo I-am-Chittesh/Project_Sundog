@@ -1,0 +1,25 @@
+#don't even think about changing any of this
+
+
+mission_rl_node:
+  ros__parameters:
+    grid_n: 10
+    cell_size: 1.5
+    control_hz: 10.0
+    lookahead_dist: 2.25
+    max_lin_vel: 1.0
+    max_rev_vel: 0.35
+    max_ang_vel: 1.5
+    dock_reach_tol: 0.42
+    hub_reach_tol: 0.45
+    service_hold_sec: 5.0
+    hub_settle_sec: 1.0
+    max_leg_sec: 45.0
+    tip_limit_deg: 30.0
+    replan_stuck_sec: 2.5
+    fail_stuck_sec: 6.0
+    stuck_min_move: 0.15
+    max_replans_per_leg: 2
+    sensor_timeout_sec: 1.5
+    intra_op_threads: 2
+    model_path: ""   # Empty -> auto-loads share/sundog_nav/models/policy_3d.onnx

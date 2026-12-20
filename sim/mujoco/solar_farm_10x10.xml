@@ -1,0 +1,563 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="sundog_solar_farm_10x10">
+  <compiler angle="degree" />
+  <option timestep="0.002" gravity="0 0 -9.81" />
+  <statistic extent="36.0" center="15.000 15.000 1.000" />
+  <visual>
+    <headlight ambient="0.55 0.55 0.55" diffuse="0.7 0.7 0.7" specular="0.2 0.2 0.2" />
+  </visual>
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.45 0.72 0.96" rgb2="0.85 0.94 1.00" width="512" height="512" />
+    <texture name="grass_tex" type="2d" builtin="checker" rgb1="0.34 0.62 0.26" rgb2="0.28 0.54 0.22" width="512" height="512" />
+    <material name="ground_mat" texture="grass_tex" texrepeat="13.00 13.00" specular="0.05" shininess="0.05" />
+    <material name="panel_mat" rgba="0.14 0.34 0.65 1" specular="0.6" shininess="0.5" />
+    <material name="post_mat" rgba="0.65 0.68 0.70 1" />
+    <material name="hub_mat" rgba="0.07 0.07 0.08 1" specular="0.2" shininess="0.2" />
+    <material name="wall_mat" rgba="0.68 0.70 0.72 1" />
+    <material name="rock_mat" rgba="0.46 0.43 0.39 1" specular="0.1" shininess="0.1" />
+    <material name="crate_mat" rgba="0.62 0.44 0.24 1" specular="0.1" shininess="0.1" />
+    <material name="log_mat" rgba="0.36 0.24 0.14 1" specular="0.1" shininess="0.1" />
+    <material name="bollard_mat" rgba="0.92 0.36 0.08 1" specular="0.3" shininess="0.3" />
+  </asset>
+  <worldbody>
+    <light name="sun" pos="15.000 15.000 28.000" dir="0 0 -1" diffuse="1.0 1.0 0.95" ambient="0.35 0.35 0.35" />
+    <camera name="overview" pos="15.000 -10.500 22.500" xyaxes="1 0 0 0 0.85 0.5" />
+    <geom name="ground" type="plane" size="19.500 19.500 0.100" pos="15.000 15.000 0.000" material="ground_mat" />
+    <geom name="hub_pad" type="box" size="0.55 0.55 0.01" pos="0.000 0.000 0.010" material="hub_mat" contype="0" conaffinity="0" />
+    <site name="hub_site" pos="0.000 0.000 0.050" size="0.05" rgba="1 1 1 0.5" />
+    <geom name="wall_south" type="box" pos="15.000 -0.900 0.400" size="15.900 0.100 0.400" material="wall_mat" />
+    <geom name="wall_north" type="box" pos="15.000 30.900 0.400" size="15.900 0.100 0.400" material="wall_mat" />
+    <geom name="wall_west" type="box" pos="-0.900 15.000 0.400" size="0.100 15.900 0.400" material="wall_mat" />
+    <geom name="wall_east" type="box" pos="30.900 15.000 0.400" size="0.100 15.900 0.400" material="wall_mat" />
+    <body name="panel_001" pos="1.50 1.50 0.00">
+      <geom name="post_001" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_001" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_001" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_011" pos="1.50 4.50 0.00">
+      <geom name="post_011" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_011" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_011" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_021" pos="1.50 7.50 0.00">
+      <geom name="post_021" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_021" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_021" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_031" pos="1.50 10.50 0.00">
+      <geom name="post_031" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_031" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_031" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_041" pos="1.50 13.50 0.00">
+      <geom name="post_041" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_041" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_041" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_051" pos="1.50 16.50 0.00">
+      <geom name="post_051" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_051" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_051" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_061" pos="1.50 19.50 0.00">
+      <geom name="post_061" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_061" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_061" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_071" pos="1.50 22.50 0.00">
+      <geom name="post_071" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_071" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_071" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_081" pos="1.50 25.50 0.00">
+      <geom name="post_081" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_081" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_081" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_091" pos="1.50 28.50 0.00">
+      <geom name="post_091" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_091" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_091" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_002" pos="4.50 1.50 0.00">
+      <geom name="post_002" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_002" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_002" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_012" pos="4.50 4.50 0.00">
+      <geom name="post_012" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_012" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_012" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_022" pos="4.50 7.50 0.00">
+      <geom name="post_022" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_022" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_022" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_032" pos="4.50 10.50 0.00">
+      <geom name="post_032" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_032" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_032" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_042" pos="4.50 13.50 0.00">
+      <geom name="post_042" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_042" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_042" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_052" pos="4.50 16.50 0.00">
+      <geom name="post_052" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_052" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_052" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_062" pos="4.50 19.50 0.00">
+      <geom name="post_062" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_062" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_062" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_072" pos="4.50 22.50 0.00">
+      <geom name="post_072" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_072" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_072" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_082" pos="4.50 25.50 0.00">
+      <geom name="post_082" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_082" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_082" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_092" pos="4.50 28.50 0.00">
+      <geom name="post_092" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_092" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_092" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_003" pos="7.50 1.50 0.00">
+      <geom name="post_003" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_003" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_003" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_013" pos="7.50 4.50 0.00">
+      <geom name="post_013" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_013" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_013" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_023" pos="7.50 7.50 0.00">
+      <geom name="post_023" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_023" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_023" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_033" pos="7.50 10.50 0.00">
+      <geom name="post_033" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_033" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_033" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_043" pos="7.50 13.50 0.00">
+      <geom name="post_043" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_043" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_043" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_053" pos="7.50 16.50 0.00">
+      <geom name="post_053" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_053" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_053" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_063" pos="7.50 19.50 0.00">
+      <geom name="post_063" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_063" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_063" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_073" pos="7.50 22.50 0.00">
+      <geom name="post_073" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_073" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_073" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_083" pos="7.50 25.50 0.00">
+      <geom name="post_083" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_083" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_083" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_093" pos="7.50 28.50 0.00">
+      <geom name="post_093" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_093" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_093" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_004" pos="10.50 1.50 0.00">
+      <geom name="post_004" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_004" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_004" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_014" pos="10.50 4.50 0.00">
+      <geom name="post_014" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_014" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_014" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_024" pos="10.50 7.50 0.00">
+      <geom name="post_024" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_024" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_024" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_034" pos="10.50 10.50 0.00">
+      <geom name="post_034" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_034" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_034" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_044" pos="10.50 13.50 0.00">
+      <geom name="post_044" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_044" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_044" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_054" pos="10.50 16.50 0.00">
+      <geom name="post_054" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_054" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_054" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_064" pos="10.50 19.50 0.00">
+      <geom name="post_064" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_064" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_064" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_074" pos="10.50 22.50 0.00">
+      <geom name="post_074" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_074" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_074" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_084" pos="10.50 25.50 0.00">
+      <geom name="post_084" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_084" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_084" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_094" pos="10.50 28.50 0.00">
+      <geom name="post_094" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_094" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_094" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_005" pos="13.50 1.50 0.00">
+      <geom name="post_005" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_005" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_005" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_015" pos="13.50 4.50 0.00">
+      <geom name="post_015" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_015" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_015" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_025" pos="13.50 7.50 0.00">
+      <geom name="post_025" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_025" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_025" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_035" pos="13.50 10.50 0.00">
+      <geom name="post_035" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_035" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_035" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_045" pos="13.50 13.50 0.00">
+      <geom name="post_045" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_045" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_045" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_055" pos="13.50 16.50 0.00">
+      <geom name="post_055" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_055" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_055" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_065" pos="13.50 19.50 0.00">
+      <geom name="post_065" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_065" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_065" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_075" pos="13.50 22.50 0.00">
+      <geom name="post_075" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_075" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_075" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_085" pos="13.50 25.50 0.00">
+      <geom name="post_085" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_085" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_085" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_095" pos="13.50 28.50 0.00">
+      <geom name="post_095" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_095" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_095" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_006" pos="16.50 1.50 0.00">
+      <geom name="post_006" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_006" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_006" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_016" pos="16.50 4.50 0.00">
+      <geom name="post_016" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_016" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_016" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_026" pos="16.50 7.50 0.00">
+      <geom name="post_026" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_026" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_026" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_036" pos="16.50 10.50 0.00">
+      <geom name="post_036" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_036" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_036" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_046" pos="16.50 13.50 0.00">
+      <geom name="post_046" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_046" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_046" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_056" pos="16.50 16.50 0.00">
+      <geom name="post_056" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_056" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_056" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_066" pos="16.50 19.50 0.00">
+      <geom name="post_066" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_066" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_066" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_076" pos="16.50 22.50 0.00">
+      <geom name="post_076" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_076" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_076" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_086" pos="16.50 25.50 0.00">
+      <geom name="post_086" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_086" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_086" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_096" pos="16.50 28.50 0.00">
+      <geom name="post_096" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_096" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_096" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_007" pos="19.50 1.50 0.00">
+      <geom name="post_007" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_007" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_007" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_017" pos="19.50 4.50 0.00">
+      <geom name="post_017" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_017" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_017" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_027" pos="19.50 7.50 0.00">
+      <geom name="post_027" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_027" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_027" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_037" pos="19.50 10.50 0.00">
+      <geom name="post_037" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_037" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_037" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_047" pos="19.50 13.50 0.00">
+      <geom name="post_047" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_047" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_047" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_057" pos="19.50 16.50 0.00">
+      <geom name="post_057" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_057" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_057" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_067" pos="19.50 19.50 0.00">
+      <geom name="post_067" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_067" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_067" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_077" pos="19.50 22.50 0.00">
+      <geom name="post_077" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_077" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_077" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_087" pos="19.50 25.50 0.00">
+      <geom name="post_087" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_087" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_087" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_097" pos="19.50 28.50 0.00">
+      <geom name="post_097" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_097" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_097" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_008" pos="22.50 1.50 0.00">
+      <geom name="post_008" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_008" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_008" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_018" pos="22.50 4.50 0.00">
+      <geom name="post_018" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_018" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_018" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_028" pos="22.50 7.50 0.00">
+      <geom name="post_028" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_028" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_028" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_038" pos="22.50 10.50 0.00">
+      <geom name="post_038" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_038" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_038" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_048" pos="22.50 13.50 0.00">
+      <geom name="post_048" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_048" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_048" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_058" pos="22.50 16.50 0.00">
+      <geom name="post_058" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_058" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_058" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_068" pos="22.50 19.50 0.00">
+      <geom name="post_068" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_068" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_068" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_078" pos="22.50 22.50 0.00">
+      <geom name="post_078" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_078" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_078" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_088" pos="22.50 25.50 0.00">
+      <geom name="post_088" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_088" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_088" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_098" pos="22.50 28.50 0.00">
+      <geom name="post_098" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_098" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_098" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_009" pos="25.50 1.50 0.00">
+      <geom name="post_009" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_009" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_009" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_019" pos="25.50 4.50 0.00">
+      <geom name="post_019" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_019" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_019" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_029" pos="25.50 7.50 0.00">
+      <geom name="post_029" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_029" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_029" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_039" pos="25.50 10.50 0.00">
+      <geom name="post_039" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_039" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_039" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_049" pos="25.50 13.50 0.00">
+      <geom name="post_049" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_049" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_049" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_059" pos="25.50 16.50 0.00">
+      <geom name="post_059" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_059" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_059" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_069" pos="25.50 19.50 0.00">
+      <geom name="post_069" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_069" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_069" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_079" pos="25.50 22.50 0.00">
+      <geom name="post_079" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_079" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_079" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_089" pos="25.50 25.50 0.00">
+      <geom name="post_089" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_089" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_089" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_099" pos="25.50 28.50 0.00">
+      <geom name="post_099" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_099" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_099" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_010" pos="28.50 1.50 0.00">
+      <geom name="post_010" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_010" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_010" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_020" pos="28.50 4.50 0.00">
+      <geom name="post_020" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_020" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_020" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_030" pos="28.50 7.50 0.00">
+      <geom name="post_030" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_030" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_030" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_040" pos="28.50 10.50 0.00">
+      <geom name="post_040" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_040" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_040" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_050" pos="28.50 13.50 0.00">
+      <geom name="post_050" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_050" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_050" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_060" pos="28.50 16.50 0.00">
+      <geom name="post_060" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_060" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_060" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_070" pos="28.50 19.50 0.00">
+      <geom name="post_070" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_070" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_070" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_080" pos="28.50 22.50 0.00">
+      <geom name="post_080" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_080" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_080" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_090" pos="28.50 25.50 0.00">
+      <geom name="post_090" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_090" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_090" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <body name="panel_100" pos="28.50 28.50 0.00">
+      <geom name="post_100" type="box" size="0.120 0.120 0.480" pos="0.000 0.000 0.480" material="post_mat" />
+      <geom name="plate_100" type="box" size="0.600 0.520 0.030" pos="0.000 0.000 1.000" euler="15 0 0" material="panel_mat" />
+      <site name="panel_site_100" pos="0.000 0.000 1.050" size="0.04" rgba="1 1 0 0" />
+    </body>
+    <geom name="obs_01_crate" type="box" size="0.30 0.25 0.27" pos="17.94 12.04 0.27" euler="0 0 23.4" material="crate_mat" />
+    <geom name="obs_02_rock" type="ellipsoid" size="0.23 0.32 0.27" pos="19.59 15.01 0.17" euler="6.8 0 112.5" material="rock_mat" />
+    <geom name="obs_03_log" type="cylinder" size="0.11" fromto="1.833 5.970 0.112 1.235 6.227 0.112" material="log_mat" />
+    <geom name="obs_04_crate" type="box" size="0.28 0.21 0.23" pos="11.91 10.52 0.23" euler="0 0 8.2" material="crate_mat" />
+    <geom name="obs_05_bollard" type="cylinder" size="0.10 0.31" pos="24.15 12.11 0.31" material="bollard_mat" />
+    <geom name="obs_06_crate" type="box" size="0.30 0.26 0.24" pos="22.56 18.01 0.24" euler="0 0 40.0" material="crate_mat" />
+    <geom name="obs_07_crate" type="box" size="0.23 0.22 0.20" pos="18.03 26.97 0.20" euler="0 0 55.1" material="crate_mat" />
+    <geom name="obs_08_rock" type="ellipsoid" size="0.32 0.22 0.20" pos="13.55 26.99 0.13" euler="-11.1 0 14.4" material="rock_mat" />
+    <geom name="obs_09_bollard" type="cylinder" size="0.13 0.30" pos="22.56 6.10 0.30" material="bollard_mat" />
+    <geom name="obs_10_crate" type="box" size="0.29 0.26 0.27" pos="16.51 14.92 0.27" euler="0 0 52.2" material="crate_mat" />
+    <geom name="obs_11_log" type="cylinder" size="0.10" fromto="26.970 19.183 0.104 27.001 19.914 0.104" material="log_mat" />
+    <geom name="obs_12_crate" type="box" size="0.20 0.23 0.25" pos="9.04 27.10 0.25" euler="0 0 33.5" material="crate_mat" />
+    <geom name="obs_13_rock" type="ellipsoid" size="0.23 0.22 0.26" pos="23.90 7.48 0.17" euler="-10.9 0 103.3" material="rock_mat" />
+    <geom name="obs_14_rock" type="ellipsoid" size="0.22 0.29 0.25" pos="6.12 15.01 0.16" euler="1.8 0 70.4" material="rock_mat" />
+    <geom name="obs_15_rock" type="ellipsoid" size="0.30 0.23 0.30" pos="11.96 28.64 0.19" euler="5.2 0 86.3" material="rock_mat" />
+    <geom name="obs_16_rock" type="ellipsoid" size="0.30 0.29 0.28" pos="3.07 28.37 0.18" euler="-10.3 0 13.0" material="rock_mat" />
+    <geom name="obs_17_rock" type="ellipsoid" size="0.29 0.21 0.19" pos="28.44 29.98 0.12" euler="11.7 0 35.9" material="rock_mat" />
+    <geom name="obs_18_crate" type="box" size="0.27 0.22 0.26" pos="11.96 4.57 0.26" euler="0 0 71.0" material="crate_mat" />
+    <geom name="obs_19_log" type="cylinder" size="0.11" fromto="24.101 28.044 0.106 23.694 28.753 0.106" material="log_mat" />
+    <geom name="obs_20_log" type="cylinder" size="0.13" fromto="28.513 5.760 0.132 28.195 6.349 0.132" material="log_mat" />
+    <geom name="obs_21_bollard" type="cylinder" size="0.13 0.28" pos="5.90 21.06 0.28" material="bollard_mat" />
+    <geom name="obs_22_crate" type="box" size="0.28 0.25 0.24" pos="14.86 1.43 0.24" euler="0 0 60.6" material="crate_mat" />
+    <geom name="obs_23_crate" type="box" size="0.27 0.24 0.22" pos="4.53 0.12 0.22" euler="0 0 58.6" material="crate_mat" />
+    <geom name="obs_24_log" type="cylinder" size="0.11" fromto="2.800 11.601 0.108 2.901 12.215 0.108" material="log_mat" />
+    <geom name="obs_25_bollard" type="cylinder" size="0.10 0.34" pos="15.06 18.05 0.34" material="bollard_mat" />
+    <geom name="obs_26_rock" type="ellipsoid" size="0.24 0.21 0.26" pos="21.02 30.08 0.17" euler="-1.3 0 159.3" material="rock_mat" />
+    <geom name="obs_27_rock" type="ellipsoid" size="0.34 0.27 0.22" pos="27.12 1.53 0.14" euler="-0.8 0 145.6" material="rock_mat" />
+    <geom name="obs_28_crate" type="box" size="0.25 0.30 0.28" pos="4.61 3.09 0.28" euler="0 0 75.4" material="crate_mat" />
+    <geom name="obs_29_bollard" type="cylinder" size="0.11 0.27" pos="16.39 8.85 0.27" material="bollard_mat" />
+    <geom name="obs_30_rock" type="ellipsoid" size="0.25 0.29 0.20" pos="21.07 1.35 0.13" euler="-4.7 0 123.9" material="rock_mat" />
+  </worldbody>
+</mujoco>

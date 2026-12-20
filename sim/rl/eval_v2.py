@@ -216,8 +216,8 @@ def plot_failures(model, tag: str):
         axes = [axes]
 
     for ax, (t_panel, obs_set, outbound, ret) in zip(axes, failures):
-        ax.set_xlim(-0.8, 12.8)
-        ax.set_ylim(-0.8, 12.8)
+        ax.set_xlim(-0.8, env.grid_max + 0.8)
+        ax.set_ylim(-0.8, env.grid_max + 0.8)
         ax.set_aspect("equal")
         ax.grid(True, linestyle="--", alpha=0.3)
         for px, py in env.panels:
@@ -235,6 +235,50 @@ def plot_failures(model, tag: str):
 
     plt.tight_layout()
     plt.savefig(f"failed_cases_{tag}.png", dpi=150)
+    plt.show()
+
+
+def plot_successes(model, tag: str, count: int = 3):
+    env = SolarFarmGridEnv(num_obstacles=7, force_path_obstacles=True)
+    successes = []
+    for ep in range(300):
+        ok, steps, outbound, ret, obs_set, _ = run_episode(
+            model, env, seed=11000 + ep, mode="local_fallback"
+        )
+        if ok:
+            successes.append((env.target_panel, steps, obs_set, outbound, ret))
+        if len(successes) == count:
+            break
+
+    if not successes:
+        print(f"\n[{tag}] No successful runs found.")
+        return
+
+    fig, axes = plt.subplots(1, len(successes), figsize=(5 * len(successes), 5))
+    if len(successes) == 1:
+        axes = [axes]
+
+    for ax, (t_panel, steps, obs_set, outbound, ret) in zip(axes, successes):
+        ax.set_xlim(-0.8, env.grid_max + 0.8)
+        ax.set_ylim(-0.8, env.grid_max + 0.8)
+        ax.set_aspect("equal")
+        ax.grid(True, linestyle="--", alpha=0.3)
+        for px, py in env.panels:
+            col = "orange" if (px, py) == t_panel else "steelblue"
+            ax.add_patch(patches.Rectangle((px - 0.4, py - 0.4), 0.8, 0.8, color=col, alpha=0.85))
+        ax.plot(0, 0, "gs", markersize=10, label="Hub (0,0)")
+        for ox, oy in obs_set:
+            ax.plot(ox, oy, "kx", markersize=8, markeredgewidth=2)
+        out_arr = np.array(outbound)
+        ax.plot(out_arr[:, 0], out_arr[:, 1], "b-", linewidth=2, label="Outbound")
+        if ret:
+            ret_arr = np.vstack([out_arr[-1], np.array(ret)])
+            ax.plot(ret_arr[:, 0], ret_arr[:, 1], "r--", linewidth=2, label="Return")
+        ax.set_title(f"Accepted {t_panel} ({steps} steps)")
+
+    axes[0].legend(loc="upper right")
+    plt.tight_layout()
+    plt.savefig(f"success_cases_{tag}.png", dpi=150)
     plt.show()
 
 
@@ -257,4 +301,6 @@ if __name__ == "__main__":
     compare_suite(models, f"[{ver}] Sim-to-Real: 10% Ray Dropout", 5, False, episodes=300, base_seed=8000, ray_dropout=0.10)
     compare_suite(models, f"[{ver}] Sim-to-Real: Mid-Episode Obstacle", 5, False, episodes=300, base_seed=9000, mid_episode_spawn=True)
     compare_suite(models, f"[{ver}] OOD: 11 Obstacles + Wall Clusters", 11, False, wall_clusters=True, episodes=300, base_seed=10000)
+   
+    plot_successes(models[0], ver)
     plot_failures(models[0], ver)

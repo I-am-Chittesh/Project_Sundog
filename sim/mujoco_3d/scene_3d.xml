@@ -1,0 +1,4 @@
+<mujoco model="sundog_scene_3d">
+  <include file="../mujoco/solar_farm_10x10.xml"/>
+  <include file="proxy_rover.xml"/>
+</mujoco>
